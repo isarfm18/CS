@@ -5,13 +5,13 @@ from sqlalchemy.ext.automap import automap_base
 
 class Database:
     USER = 'postgres'
-    PASSWORD = 'ceub123456'
-    HOST = 'localhost'
+    PASSWORD = 'Ig1802312.'
+    HOST = '127.0.0.1'
     PORT = 5432
     DATABASE = 'db_cs'
     SCHEMA_DEFAULT = 'cs'
 
-    DB_URL = f"postgresql+psycopg://{USER}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}?options=-csearch_path%3D{SCHEMA_DEFAULT}"
+    DB_URL = "postgresql+psycopg://postgres:Ig1802312.@127.0.0.1:5432/db_cs?options=-csearch_path=cs"
 
     # Criar o mapeamento do banco de dados db_central_servico
     def __init__(self):
