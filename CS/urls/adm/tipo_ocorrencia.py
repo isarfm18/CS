@@ -4,7 +4,10 @@ from database.tipo_ocorrencia_dao import TipoOcorrenciaDAO
 bp_tipo_ocorrencia = Blueprint('tipo_ocorrencia', __name__, url_prefix='/adm/tipo_ocorrencia')
 
 
-@bp_tipo_ocorrencia.route('/incluir')
+# -----------------------------
+# CREATE
+# -----------------------------
+@bp_tipo_ocorrencia.route('/incluir')  # /adm/tipo_ocorrencia/incluir
 def incluir():
     return render_template('adm/tipo_ocorrencia/incluir.html', msg="", css_msg="")
 
@@ -27,3 +30,30 @@ def salvar_incluir():
         css_msg = "erro"
 
     return render_template('adm/tipo_ocorrencia/incluir.html', msg=msg, css_msg=css_msg)
+
+
+# -----------------------------
+# READ
+# -----------------------------
+@bp_tipo_ocorrencia.route('/consultar')  # /adm/tipo_ocorrencia/consultar
+def consultar():
+    return render_template('adm/tipo_ocorrencia/consultar.html', tipos=[], filtro_usado='')
+
+
+@bp_tipo_ocorrencia.route('/roda_consultar', methods=['POST'])  # /adm/tipo_ocorrencia/roda_consultar
+def roda_consultar():
+    nme_tipo = request.form.get('nme_tipo_ocorrencia', '').strip()
+    tpo = request.form.get('tpo_tipo_ocorrencia', '').strip()
+
+    filtros = []
+    if nme_tipo:
+        filtros.append(('nme_tipo_ocorrencia', 'ilike', f'%{nme_tipo}%'))
+    if tpo:
+        filtros.append(('tpo_tipo_ocorrencia', '=', tpo))
+
+    filtro_usado = f'Tipo: {nme_tipo or "Não informado"} / Categoria: {tpo or "Todos"}'
+
+    dao = TipoOcorrenciaDAO()
+    tipos = dao.read_by_filters(filtros) if filtros else dao.read_all()
+
+    return render_template('adm/tipo_ocorrencia/consultar.html', tipos=tipos, filtro_usado=filtro_usado)

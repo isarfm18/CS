@@ -5,6 +5,9 @@ from database.setor_dao import SetorDAO
 bp_prestador = Blueprint('prestador', __name__, url_prefix='/adm/prestador')
 
 
+# -----------------------------------------
+# 🟢 CREATE - Incluir Prestador
+# -----------------------------------------
 @bp_prestador.route('/incluir')
 def incluir():
     dao_setor = SetorDAO()
@@ -35,5 +38,41 @@ def salvar_incluir():
 
     dao_setor = SetorDAO()
     lst_setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
-
     return render_template('adm/prestador/incluir.html', msg=msg, css_msg=css_msg, lst_setores=lst_setores)
+
+
+# -----------------------------------------
+# 🔍 READ - Consultar Prestador
+# -----------------------------------------
+@bp_prestador.route('/consultar')  # /adm/prestador/consultar
+def consultar():
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
+    return render_template('adm/prestador/consultar.html', prestadores=[], setores=setores, filtro_usado='')
+
+
+@bp_prestador.route('/roda_consultar', methods=['POST'])  # /adm/prestador/roda_consultar
+def roda_consultar():
+    nme_prestador = request.form.get('nme_prestador', '').strip()
+    cod_setor = request.form.get('cod_setor', '').strip()
+
+    filtros = []
+    if nme_prestador:
+        filtros.append(('nme_prestador', 'ilike', f'%{nme_prestador}%'))
+    if cod_setor:
+        filtros.append(('cod_setor', '=', int(cod_setor)))
+
+    filtro_usado = f'Prestador: {nme_prestador or "Não informado"} / Setor: {cod_setor or "Todos"}'
+
+    dao = PrestadorDAO()
+    prestadores = dao.read_by_filters(filtros) if filtros else dao.read_all()
+
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
+
+    return render_template(
+        'adm/prestador/consultar.html',
+        prestadores=prestadores,
+        setores=setores,
+        filtro_usado=filtro_usado
+    )

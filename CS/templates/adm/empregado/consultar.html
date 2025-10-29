@@ -1,0 +1,48 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<h2>Consultar Empregados</h2>
+<form action="/adm/empregado/roda_consultar" method="POST">
+    <label>Nome:</label>
+    <input type="text" name="nme_empregado" placeholder="Digite o nome do empregado">
+
+    <label>Local:</label>
+    <select name="cod_local">
+        <option value="">Todos os locais</option>
+        {% for local in locais %}
+        <option value="{{ local.idt_local }}">{{ local.nme_local }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Buscar</button>
+</form>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Telefone</th>
+        <th>Local</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for e in empregados %}
+    <tr>
+        <td>{{ e.idt_empregado }}</td>
+        <td>{{ e.nme_empregado }}</td>
+        <td>{{ e.eml_empregado }}</td>
+        <td>{{ e.tel_empregado }}</td>
+        <td>{{ e.cod_local }}</td>
+        <td>{{ "Ativo" if e.sts_empregado == "A" else "Inativo" }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="6">Nenhum empregado encontrado.</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+<p>Filtro usado: {{ filtro_usado }}</p>
+{% endblock %}

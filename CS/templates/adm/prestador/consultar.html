@@ -1,0 +1,62 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+
+<h2>Consultar Prestadores</h2>
+
+<form action="/adm/prestador/roda_consultar" method="POST" style="margin-bottom: 20px;">
+    <div style="margin-bottom: 10px;">
+        <label for="nme_prestador">Nome do Prestador:</label>
+        <input type="text" id="nme_prestador" name="nme_prestador" placeholder="Digite o nome">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label for="cod_setor">Setor:</label>
+        <select id="cod_setor" name="cod_setor">
+            <option value="">Todos</option>
+            {% for setor in setores %}
+            <option value="{{ setor.idt_setor }}">{{ setor.nme_setor }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit">Buscar</button>
+</form>
+
+{% if msg %}
+<p class="{{ css_msg }}">{{ msg }}</p>
+{% endif %}
+
+<table border="1" cellpadding="5" cellspacing="0" style="width: 100%; text-align: left;">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Telefone</th>
+        <th>Setor</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% if prestadores %}
+    {% for p in prestadores %}
+    <tr>
+        <td>{{ p.idt_prestador }}</td>
+        <td>{{ p.nme_prestador }}</td>
+        <td>{{ p.eml_prestador }}</td>
+        <td>{{ p.tel_prestador }}</td>
+        <td>{{ p.cod_setor }}</td>
+        <td>{{ "Ativo" if p.sts_prestador == "A" else "Inativo" }}</td>
+    </tr>
+    {% endfor %}
+    {% else %}
+    <tr>
+        <td colspan="6" style="text-align: center;">Nenhum prestador encontrado.</td>
+    </tr>
+    {% endif %}
+    </tbody>
+</table>
+
+<p style="margin-top: 15px;"><strong>Filtro usado:</strong> {{ filtro_usado }}</p>
+
+{% endblock %}

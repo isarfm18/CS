@@ -1,0 +1,44 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<h2>Consultar Tipos de Ocorrência</h2>
+
+<form action="/adm/tipo_ocorrencia/roda_consultar" method="POST">
+    <label>Nome do Tipo:</label>
+    <input type="text" name="nme_tipo_ocorrencia" placeholder="Digite o nome">
+
+    <label>Tipo:</label>
+    <select name="tpo_tipo_ocorrencia">
+        <option value="">Todos</option>
+        <option value="E">Empregado</option>
+        <option value="P">Prestador</option>
+    </select>
+
+    <button type="submit">Buscar</button>
+</form>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Tipo</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for t in tipos %}
+    <tr>
+        <td>{{ t.idt_tipo_ocorrencia }}</td>
+        <td>{{ t.nme_tipo_ocorrencia }}</td>
+        <td>{{ "Empregado" if t.tpo_tipo_ocorrencia == "E" else "Prestador" }}</td>
+        <td>{{ "Ativo" if t.sts_tipo_ocorrencia == "A" else "Inativo" }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="4">Nenhum tipo de ocorrência encontrado.</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+<p>Filtro usado: {{ filtro_usado }}</p>
+{% endblock %}
