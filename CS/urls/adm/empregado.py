@@ -73,3 +73,58 @@ def roda_consultar():
 
     return render_template('adm/empregado/consultar.html', empregados=empregados, locais=locais,
                            filtro_usado=filtro_usado)
+
+
+# -----------------------------------------
+# 🟡 UPDATE - Atualizar Empregado
+# -----------------------------------------
+
+@bp_empregado.route('/alterar/<int:idt_empregado>')  # /adm/emp/alterar/numero
+def alterar(idt_empregado):
+    dao = EmpregadoDAO()
+    empregado = dao.read_by_idt(idt_empregado)
+
+    dao_local = LocalDAO()
+    locais = dao_local.read_by_filters([('sts_local', '=', 'A')])
+
+    return render_template(
+        'adm/empregado/alterar.html',
+        msg="",
+        css_msg="",
+        empregado=empregado,
+        locais=locais
+    )
+
+
+@bp_empregado.route('/salva_alterar', methods=['POST'])  # /adm/emp/salva_alterar
+def salva_alterar():
+    dao = EmpregadoDAO()
+    empregado = dao.read_by_idt(int(request.form['idt_empregado']))
+
+    empregado.eml_empregado = request.form['eml_empregado']
+    empregado.mat_empregado = request.form['mat_empregado']
+    empregado.nme_empregado = request.form['nme_empregado']
+    empregado.tel_empregado = request.form['tel_empregado']
+    empregado.rml_empregado = request.form['rml_empregado']
+    empregado.pwd_empregado = request.form['pwd_empregado']
+    empregado.sts_empregado = request.form['sts_empregado']
+    empregado.cod_local = int(request.form['cod_local'])
+
+    if dao.update(empregado):
+        msg = "Empregado alterado com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Falha ao tentar alterar empregado!"
+        css_msg = "erro"
+
+    dao_local = LocalDAO()
+    locais = dao_local.read_by_filters([('sts_local', '=', 'A')])
+
+    return render_template(
+        'adm/empregado/alterar.html',
+        msg=msg,
+        css_msg=css_msg,
+        empregado=empregado,
+        locais=locais
+    )
+

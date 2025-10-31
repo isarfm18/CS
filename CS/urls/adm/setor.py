@@ -36,15 +36,14 @@ def salvar_incluir():
 # -----------------------------------------
 @bp_setor.route('/consultar')  # /adm/setor/consultar
 def consultar():
-    # Exibe a tela de consulta vazia, com formulário
     return render_template('adm/setor/consultar.html', setores=[], filtro_usado='')
 
 
 @bp_setor.route('/roda_consultar', methods=['POST'])  # /adm/setor/roda_consultar
 def roda_consultar():
     nme_setor = request.form.get('nme_setor', '').strip()
-
     dao = SetorDAO()
+
     if nme_setor:
         setores = dao.read_by_like('nme_setor', nme_setor)
         filtro_usado = f'Nome do Setor: {nme_setor}'
@@ -52,12 +51,8 @@ def roda_consultar():
         setores = dao.read_all()
         filtro_usado = 'Todos os setores cadastrados'
 
-    if not setores:
-        msg = "Nenhum setor encontrado."
-        css_msg = "erro"
-    else:
-        msg = ""
-        css_msg = ""
+    msg = "Nenhum setor encontrado." if not setores else ""
+    css_msg = "erro" if not setores else ""
 
     return render_template(
         'adm/setor/consultar.html',
@@ -69,40 +64,32 @@ def roda_consultar():
 
 
 # -----------------------------------------
-# 🟡 UPDATE - Atualizar Setor
+# 🟡 UPDATE - Alterar Setor
 # -----------------------------------------
-@bp_setor.route('/atualizar')  # /adm/setor/atualizar
-def atualizar():
-    # Página inicial da atualização (sem filtros ainda)
-    return render_template('adm/setor/atualizar.html', setores=[], filtro_usado='')
-
-
-@bp_setor.route('/roda_atualizar', methods=['POST'])  # /adm/setor/rodar_atualizar
-def roda_atualizar():
-    nme_setor = request.form.get('nme_setor', '').strip()
+@bp_setor.route('/alterar/<int:idt_setor>')  # /adm/setor/alterar/1
+def alterar(idt_setor):
     dao = SetorDAO()
+    setor = dao.read_by_idt(idt_setor)
+    return render_template('adm/setor/alterar.html', msg="", css_msg="", setor=setor)
 
-    if nme_setor:
-        setores = dao.read_by_like('nme_setor', nme_setor)
-        filtro_usado = f'Nome do Setor: {nme_setor}'
+
+@bp_setor.route('/salva_alterar', methods=['POST'])  # /adm/setor/salva_alterar
+def salva_alterar():
+    dao = SetorDAO()
+    setor = dao.read_by_idt(int(request.form['idt_setor']))
+    setor.sgl_setor = request.form['sgl_setor']
+    setor.nme_setor = request.form['nme_setor']
+    setor.eml_setor = request.form['eml_setor']
+    setor.sts_setor = request.form['sts_setor']
+
+    if dao.update(setor):
+        msg = 'Setor alterado com sucesso!'
+        css_msg = "sucesso"
     else:
-        setores = dao.read_all()
-        filtro_usado = 'Todos os setores cadastrados'
-
-    if not setores:
-        msg = "Nenhum setor encontrado."
+        msg = 'Falha ao tentar alterar setor!'
         css_msg = "erro"
-    else:
-        msg = ""
-        css_msg = ""
 
-    return render_template(
-        'adm/setor/atualizar.html',
-        setores=setores,
-        filtro_usado=filtro_usado,
-        msg=msg,
-        css_msg=css_msg
-    )
+    return render_template('adm/setor/alterar.html', msg=msg, css_msg=css_msg, setor=setor)
 
 
 # -----------------------------------------
@@ -119,11 +106,10 @@ def excluir(idt):
         msg = 'Falha ao tentar excluir setor! Verifique se existe alguma dependência!'
         css_msg = "erro"
 
-    # Após excluir, volta para a tela de atualização (consulta)
     setores = dao.read_all()
 
     return render_template(
-        'adm/setor/atualizar.html',
+        'adm/setor/consultar.html',
         msg=msg,
         css_msg=css_msg,
         setores=setores,

@@ -1,48 +1,83 @@
 {% extends "adm/base_adm.html" %}
+
 {% block content %}
-<h2>Consultar Empregados</h2>
-<form action="/adm/empregado/roda_consultar" method="POST">
-    <label>Nome:</label>
-    <input type="text" name="nme_empregado" placeholder="Digite o nome do empregado">
 
-    <label>Local:</label>
-    <select name="cod_local">
-        <option value="">Todos os locais</option>
-        {% for local in locais %}
-        <option value="{{ local.idt_local }}">{{ local.nme_local }}</option>
-        {% endfor %}
-    </select>
+<section class="form-section">
+    <h2>Consultar Empregados</h2>
+    <form id="consultarForm" class="consultar-form" action="/adm/empregado/roda_consultar" method="POST">
+        <div class="form-group">
+            <label for="nme_empregado">Nome do Empregado:</label>
+            <input type="text" id="nme_empregado" name="nme_empregado" placeholder="Digite o nome do empregado">
+        </div>
 
-    <button type="submit">Buscar</button>
-</form>
+        <div class="form-group">
+            <label for="mat_empregado">Matrícula do Empregado:</label>
+            <input type="text" id="mat_empregado" name="mat_empregado" placeholder="Digite a matrícula do empregado">
+        </div>
 
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Nome</th>
-        <th>Email</th>
-        <th>Telefone</th>
-        <th>Local</th>
-        <th>Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for e in empregados %}
-    <tr>
-        <td>{{ e.idt_empregado }}</td>
-        <td>{{ e.nme_empregado }}</td>
-        <td>{{ e.eml_empregado }}</td>
-        <td>{{ e.tel_empregado }}</td>
-        <td>{{ e.cod_local }}</td>
-        <td>{{ "Ativo" if e.sts_empregado == "A" else "Inativo" }}</td>
-    </tr>
-    {% else %}
-    <tr>
-        <td colspan="6">Nenhum empregado encontrado.</td>
-    </tr>
-    {% endfor %}
-    </tbody>
-</table>
-<p>Filtro usado: {{ filtro_usado }}</p>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+
+    <div id="mensagem" class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+</section>
+
+<section class="table-section">
+    <p>Total de registros encontrados: <strong>{{ empregados | length }}</strong></p>
+
+    <div class="table-container">
+        <table id="empregadosTable" class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Matrícula</th>
+                <th>Email</th>
+                <th>Telefone</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for e in empregados %}
+            <tr>
+                <td>{{ e.idt_empregado }}</td>
+                <td>{{ e.nme_empregado }}</td>
+                <td>{{ e.mat_empregado }}</td>
+                <td>{{ e.eml_empregado }}</td>
+                <td>{{ e.tel_empregado or '-' }}</td>
+                <td>{{ "Ativo" if e.sts_empregado == "A" else "Inativo" }}</td>
+                <td class="action-buttons">
+                    <button class="btn btn-edit"
+                            onclick="window.open('/adm/empregado/alterar/{{ e.idt_empregado }}', '_self')">Alterar
+                    </button>
+                    <button class="btn btn-delete" onclick="confirmar({{ e.idt_empregado }}, '{{ e.nme_empregado }}')">
+                        Excluir
+                    </button>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7">Nenhum empregado encontrado.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if filtro_usado %}
+    <div class="filter-footer">
+        <p>Filtro usado: <strong>{{ filtro_usado }}</strong></p>
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}
+
+{% block script %}
+function confirmar(idt, nme) {
+retorno = confirm('Confirma a exclusão do empregado: ' + nme + ' ?');
+if (retorno) {
+window.open('/adm/empregado/excluir/' + idt, '_self');
+}
+}
 {% endblock %}

@@ -69,3 +69,39 @@ def roda_consultar():
     setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
 
     return render_template('adm/local/consultar.html', locais=locais, setores=setores, filtro_usado=filtro_usado)
+
+@bp_local.route('/alterar/<int:idt>')  # /adm/local/alterar/numero
+def alterar_local(idt): # NOME DA FUNÇÃO CORRIGIDO
+    dao = LocalDAO()
+    local = dao.read_by_idt(idt)
+
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
+
+    return render_template('adm/local/alterar.html', msg="", css_msg="",
+                           local=local, setores=setores)
+
+
+@bp_local.route('/salva_alterar', methods=['POST'])
+def salva_alterar_local(): # NOME DA FUNÇÃO CORRIGIDO
+    dao = LocalDAO()
+    local = dao.read_by_idt(int(request.form['idt_local']))
+
+    local.nme_local = request.form['nme_local']
+    local.lat_local = float(request.form['lat_local'])
+    local.lgt_local = float(request.form['lgt_local'])
+    local.sts_local = request.form['sts_local']
+    local.cod_setor = int(request.form['cod_setor'])
+
+    if dao.update(local):
+        msg = 'Local alterado com sucesso!'
+        css_msg = "sucesso"
+    else:
+        msg = 'Falha ao tentar alterar local!'
+        css_msg = "erro"
+
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
+
+    return render_template('adm/local/alterar.html',
+                           msg=msg, css_msg=css_msg, local=local, setores=setores)
