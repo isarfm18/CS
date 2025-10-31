@@ -57,3 +57,54 @@ def roda_consultar():
     tipos = dao.read_by_filters(filtros) if filtros else dao.read_all()
 
     return render_template('adm/tipo_ocorrencia/consultar.html', tipos=tipos, filtro_usado=filtro_usado)
+
+
+@bp_tipo_ocorrencia.route('/alterar')
+def alterar():
+    return render_template('adm/tipo_ocorrencia/alterar.html', tipo=None, msg="", css_msg="")
+
+
+@bp_tipo_ocorrencia.route('/buscar_para_alterar', methods=['POST'])
+def buscar_para_alterar():
+    nome = request.form.get('nme_tipo_ocorrencia', '').strip()
+    dao = TipoOcorrenciaDAO()
+    tipo_encontrado = None
+
+    if nome:
+        resultados = dao.read_by_filters([('nme_tipo_ocorrencia', 'ilike', f'%{nome}%')])
+        if len(resultados) == 1:
+            tipo_encontrado = resultados[0]
+            msg = f"Tipo '{nome}' encontrado. Edite os campos abaixo."
+            css_msg = "sucesso"
+        elif len(resultados) > 1:
+            msg = f"Foram encontrados {len(resultados)} tipos com esse nome. Seja mais específico."
+            css_msg = "erro"
+        else:
+            msg = f"Nenhum tipo encontrado com o nome '{nome}'."
+            css_msg = "erro"
+    else:
+        msg = "Informe o nome do tipo para buscar."
+        css_msg = "erro"
+
+    return render_template('adm/tipo_ocorrencia/alterar.html', msg=msg, css_msg=css_msg, tipo=tipo_encontrado)
+
+
+@bp_tipo_ocorrencia.route('/salvar_alterar', methods=['POST'])
+def salvar_alterar():
+    dao = TipoOcorrenciaDAO()
+    idt = int(request.form['idt_tipo_ocorrencia'])
+    t = dao.read_by_idt(idt)
+
+    t.nme_tipo_ocorrencia = request.form['nme_tipo_ocorrencia']
+    t.tpo_tipo_ocorrencia = request.form['tpo_tipo_ocorrencia']
+    t.txt_modelo_ocorrencia = request.form['txt_modelo_ocorrencia']
+    t.sts_tipo_ocorrencia = request.form['sts_tipo_ocorrencia']
+
+    if dao.update(t):
+        msg = "Tipo de ocorrência alterado com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Erro ao tentar alterar tipo de ocorrência!"
+        css_msg = "erro"
+
+    return render_template('adm/tipo_ocorrencia/alterar.html', msg=msg, css_msg=css_msg, tipo=t)

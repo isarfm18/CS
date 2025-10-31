@@ -1,0 +1,88 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<main>
+    <section class="form-section">
+        <h2>Alterar Empregado</h2>
+
+        <form action="/adm/empregado/buscar_para_alterar" method="POST">
+            <div class="form-group">
+                <label for="nme_empregado">Nome do Empregado:</label>
+                <input type="text" id="nme_empregado" name="nme_empregado"
+                       placeholder="Digite o nome do empregado para buscar">
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+
+        <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+    </section>
+
+    {% if empregado %}
+    <section class="form-section">
+        <h3>Editar Dados do Empregado</h3>
+        <form action="/adm/empregado/salvar_alterar" method="POST">
+            <div class="form-group">
+                <label for="idt_empregado">ID:</label>
+                <input type="text" id="idt_empregado" name="idt_empregado" value="{{ empregado.idt_empregado }}"
+                       readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="nme_empregado">Nome:</label>
+                <input type="text" id="nme_empregado" name="nme_empregado" value="{{ empregado.nme_empregado }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="eml_empregado">Email:</label>
+                <input type="email" id="eml_empregado" name="eml_empregado" value="{{ empregado.eml_empregado }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="mat_empregado">Matrícula:</label>
+                <input type="text" id="mat_empregado" name="mat_empregado" value="{{ empregado.mat_empregado }}">
+            </div>
+
+            <div class="form-group">
+                <label for="tel_empregado">Telefone:</label>
+                <input type="text" id="tel_empregado" name="tel_empregado" value="{{ empregado.tel_empregado }}">
+            </div>
+
+            <div class="form-group">
+                <label for="rml_empregado">Ramal:</label>
+                <input type="text" id="rml_empregado" name="rml_empregado" value="{{ empregado.rml_empregado }}">
+            </div>
+
+            <div class="form-group">
+                <label for="pwd_empregado">Senha (preencha somente se quiser alterar):</label>
+                <input type="password" id="pwd_empregado" name="pwd_empregado" value="">
+            </div>
+
+            <div class="form-group">
+                <label for="cod_local">Local:</label>
+                <select id="cod_local" name="cod_local">
+                    {% for local in locais %}
+                    <option value="{{ local.idt_local }}" {% if local.idt_local== empregado.cod_local %}selected{% endif
+                            %}>
+                        {{ local.nme_local }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Status:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="sts_empregado" value="A" {% if empregado.sts_empregado== 'A'
+                        %}checked{% endif %}> Ativo</label>
+                    <label><input type="radio" name="sts_empregado" value="I" {% if empregado.sts_empregado== 'I'
+                        %}checked{% endif %}> Inativo</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </form>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

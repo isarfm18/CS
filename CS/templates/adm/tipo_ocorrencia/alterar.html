@@ -1,0 +1,65 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<main>
+    <section class="form-section">
+        <h2>Alterar Tipo de Ocorrência</h2>
+
+        <form action="/adm/tipo_ocorrencia/buscar_para_alterar" method="POST">
+            <div class="form-group">
+                <label for="nme_tipo_ocorrencia">Nome do Tipo:</label>
+                <input type="text" id="nme_tipo_ocorrencia" name="nme_tipo_ocorrencia"
+                       placeholder="Digite o nome do tipo para buscar">
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+
+        <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+    </section>
+
+    {% if tipo %}
+    <section class="form-section">
+        <h3>Editar Dados do Tipo</h3>
+        <form action="/adm/tipo_ocorrencia/salvar_alterar" method="POST">
+            <div class="form-group">
+                <label for="idt_tipo_ocorrencia">ID:</label>
+                <input type="text" id="idt_tipo_ocorrencia" name="idt_tipo_ocorrencia"
+                       value="{{ tipo.idt_tipo_ocorrencia }}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="nme_tipo_ocorrencia">Nome:</label>
+                <input type="text" id="nme_tipo_ocorrencia" name="nme_tipo_ocorrencia"
+                       value="{{ tipo.nme_tipo_ocorrencia }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="tpo_tipo_ocorrencia">Tipo:</label>
+                <select id="tpo_tipo_ocorrencia" name="tpo_tipo_ocorrencia">
+                    <option value="E" {% if tipo.tpo_tipo_ocorrencia==
+                    'E' %}selected{% endif %}>E - Empregado</option>
+                    <option value="P" {% if tipo.tpo_tipo_ocorrencia==
+                    'P' %}selected{% endif %}>P - Prestador</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="txt_modelo_ocorrencia">Modelo:</label>
+                <textarea id="txt_modelo_ocorrencia" name="txt_modelo_ocorrencia" rows="4" required>{{ tipo.txt_modelo_ocorrencia }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Status:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="sts_tipo_ocorrencia" value="A" {% if tipo.sts_tipo_ocorrencia== 'A'
+                        %}checked{% endif %}> Ativo</label>
+                    <label><input type="radio" name="sts_tipo_ocorrencia" value="I" {% if tipo.sts_tipo_ocorrencia== 'I'
+                        %}checked{% endif %}> Inativo</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </form>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

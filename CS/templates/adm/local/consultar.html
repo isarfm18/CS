@@ -1,37 +1,41 @@
 {% extends "adm/base_adm.html" %}
 
 {% block content %}
+<main>
+    <section class="form-section">
+        <h2>Consultar Locais</h2>
 
-<section class="form-section">
-    <h2>Consultar Locais</h2>
-    <form id="consultarForm" class="consultar-form" action="/adm/local/roda_consultar" method="POST">
-        <div class="form-group">
-            <label for="nme_local">Nome do Local:</label>
-            <input type="text" id="nme_local" name="nme_local" placeholder="Digite o nome do local">
-        </div>
+        <form method="POST" action="{{ url_for('local.roda_consultar') }}">
+            <div class="form-group">
+                <label for="nme_local">Nome do Local:</label>
+                <input type="text" id="nme_local" name="nme_local" maxlength="50">
+            </div>
 
-        <div class="form-group">
-            <label for="cod_setor">Setor:</label>
-            <select id="cod_setor" name="cod_setor">
-                <option value="">Todos os setores</option>
-                {% for setor in setores %}
-                    <option value="{{ setor.idt_setor }}">{{ setor.nme_setor }}</option>
-                {% endfor %}
-            </select>
-        </div>
+            <div class="form-group">
+                <label for="cod_setor">Setor:</label>
+                <select id="cod_setor" name="cod_setor">
+                    <option value="">Todos os Setores</option>
+                    {% for setor in setores %}
+                    <option value="{{ setor.idt_setor }}">
+                        {{ setor.sgl_setor }} - {{ setor.nme_setor }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
 
-        <button type="submit" class="btn btn-primary">Buscar</button>
-    </form>
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Consultar</button>
+                <button type="reset" class="btn btn-secondary">Limpar</button>
+            </div>
+        </form>
+    </section>
 
-    <div id="mensagem" class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
-</section>
+    <section class="table-section">
+        <p>Total de registros encontrados: <strong>{{ locais | length }}</strong></p>
 
-<section class="table-section">
-    <p>Total de registros encontrados: <strong>{{ locais | length }}</strong></p>
-
-    <div class="table-container">
-        <table id="locaisTable" class="data-table">
-            <thead>
+        <div class="table-container">
+            <table id="locaisTable" class="data-table">
+                <thead>
                 <tr>
                     <th>ID</th>
                     <th>Nome</th>
@@ -41,8 +45,8 @@
                     <th>Status</th>
                     <th>Ações</th>
                 </tr>
-            </thead>
-            <tbody>
+                </thead>
+                <tbody>
                 {% for local in locais %}
                 <tr>
                     <td>{{ local.idt_local }}</td>
@@ -52,8 +56,12 @@
                     <td>{{ local.cod_setor }}</td>
                     <td>{{ "Ativo" if local.sts_local == "A" else "Inativo" }}</td>
                     <td class="action-buttons">
-                        <button class="btn btn-edit" onclick="window.open('/adm/local/alterar/{{ local.idt_local }}', '_self')">Alterar</button>
-                        <button class="btn btn-delete" onclick="confirmar({{ local.idt_local }}, '{{ local.nme_local }}')">Excluir</button>
+                        <a href="{{ url_for('local.alterar_local', idt=local.idt_local) }}"
+                           class="btn btn-edit">Alterar</a>
+                        <button class="btn btn-delete"
+                                onclick="confirmar({{ local.idt_local }}, '{{ local.nme_local }}')">
+                            Excluir
+                        </button>
                     </td>
                 </tr>
                 {% else %}
@@ -61,24 +69,20 @@
                     <td colspan="7">Nenhum local encontrado.</td>
                 </tr>
                 {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    {% if filtro_usado %}
-    <div class="filter-footer">
-        <p>Filtro usado: <strong>{{ filtro_usado }}</strong></p>
-    </div>
-    {% endif %}
-</section>
-
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 {% endblock %}
 
 {% block script %}
-function confirmar(idt, nme) {
-    retorno = confirm('Confirma a exclusão do local: ' + nme + ' ?');
-    if (retorno) {
-        window.open('/adm/local/excluir/' + idt, '_self');
+<script>
+    function confirmar(idt, nme) {
+        const retorno = confirm('Confirma a exclusão do local: ' + nme + ' ?');
+        if (retorno) {
+            window.open('/adm/local/excluir/' + idt, '_self');
+        }
     }
-}
+</script>
 {% endblock %}

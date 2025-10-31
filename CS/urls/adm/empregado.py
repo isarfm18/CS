@@ -75,56 +75,66 @@ def roda_consultar():
                            filtro_usado=filtro_usado)
 
 
-# -----------------------------------------
-# 🟡 UPDATE - Atualizar Empregado
-# -----------------------------------------
+@bp_empregado.route('/alterar')
+def alterar():
+    return render_template('adm/empregado/alterar.html', empregado=None, msg="", css_msg="", locais=[])
 
-@bp_empregado.route('/alterar/<int:idt_empregado>')  # /adm/emp/alterar/numero
-def alterar(idt_empregado):
+
+@bp_empregado.route('/buscar_para_alterar', methods=['POST'])
+def buscar_para_alterar():
+    nome = request.form.get('nme_empregado', '').strip()
     dao = EmpregadoDAO()
-    empregado = dao.read_by_idt(idt_empregado)
-
     dao_local = LocalDAO()
+
+    empregado_encontrado = None
     locais = dao_local.read_by_filters([('sts_local', '=', 'A')])
 
-    return render_template(
-        'adm/empregado/alterar.html',
-        msg="",
-        css_msg="",
-        empregado=empregado,
-        locais=locais
-    )
+    if nome:
+        resultados = dao.read_by_filters([('nme_empregado', 'ilike', f'%{nome}%')])
+        if len(resultados) == 1:
+            empregado_encontrado = resultados[0]
+            msg = f"Empregado '{nome}' encontrado. Edite os campos abaixo."
+            css_msg = "sucesso"
+        elif len(resultados) > 1:
+            msg = f"Foram encontrados {len(resultados)} empregados com esse nome. Seja mais específico."
+            css_msg = "erro"
+        else:
+            msg = f"Nenhum empregado encontrado com o nome '{nome}'."
+            css_msg = "erro"
+    else:
+        msg = "Informe o nome do empregado para buscar."
+        css_msg = "erro"
+
+    return render_template('adm/empregado/alterar.html', msg=msg, css_msg=css_msg, empregado=empregado_encontrado,
+                           locais=locais)
 
 
-@bp_empregado.route('/salva_alterar', methods=['POST'])  # /adm/emp/salva_alterar
-def salva_alterar():
+@bp_empregado.route('/salvar_alterar', methods=['POST'])
+def salvar_alterar():
     dao = EmpregadoDAO()
-    empregado = dao.read_by_idt(int(request.form['idt_empregado']))
+    dao_local = LocalDAO()
 
-    empregado.eml_empregado = request.form['eml_empregado']
-    empregado.mat_empregado = request.form['mat_empregado']
-    empregado.nme_empregado = request.form['nme_empregado']
-    empregado.tel_empregado = request.form['tel_empregado']
-    empregado.rml_empregado = request.form['rml_empregado']
-    empregado.pwd_empregado = request.form['pwd_empregado']
-    empregado.sts_empregado = request.form['sts_empregado']
-    empregado.cod_local = int(request.form['cod_local'])
+    idt = int(request.form['idt_empregado'])
+    emp = dao.read_by_id(idt)
 
-    if dao.update(empregado):
+    emp.eml_empregado = request.form['eml_empregado']
+    emp.mat_empregado = request.form['mat_empregado']
+    emp.nme_empregado = request.form['nme_empregado']
+    emp.tel_empregado = request.form['tel_empregado']
+    emp.rml_empregado = request.form['rml_empregado']
+    # não sobrescreve senha a menos que preenchida
+    pwd = request.form.get('pwd_empregado', '').strip()
+    if pwd:
+        emp.pwd_empregado = pwd
+    emp.cod_local = int(request.form['cod_local'])
+    emp.sts_empregado = request.form['sts_empregado']
+
+    if dao.update(emp):
         msg = "Empregado alterado com sucesso!"
         css_msg = "sucesso"
     else:
-        msg = "Falha ao tentar alterar empregado!"
+        msg = "Erro ao tentar alterar empregado!"
         css_msg = "erro"
 
-    dao_local = LocalDAO()
     locais = dao_local.read_by_filters([('sts_local', '=', 'A')])
-
-    return render_template(
-        'adm/empregado/alterar.html',
-        msg=msg,
-        css_msg=css_msg,
-        empregado=empregado,
-        locais=locais
-    )
-
+    return render_template('adm/empregado/alterar.html', msg=msg, css_msg=css_msg, empregado=emp, locais=locais)

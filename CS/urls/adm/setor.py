@@ -61,36 +61,55 @@ def roda_consultar():
         msg=msg,
         css_msg=css_msg
     )
+@bp_setor.route('/alterar')
+def alterar():
+    return render_template('adm/setor/alterar.html', setor=None, msg="", css_msg="")
 
 
-# -----------------------------------------
-# 🟡 UPDATE - Alterar Setor
-# -----------------------------------------
-@bp_setor.route('/alterar/<int:idt_setor>')  # /adm/setor/alterar/1
-def alterar(idt_setor):
+@bp_setor.route('/buscar_para_alterar', methods=['POST'])
+def buscar_para_alterar():
+    nome = request.form.get('nme_setor', '').strip()
     dao = SetorDAO()
-    setor = dao.read_by_idt(idt_setor)
-    return render_template('adm/setor/alterar.html', msg="", css_msg="", setor=setor)
+    setor_encontrado = None
+
+    if nome:
+        resultados = dao.read_by_filters([('nme_setor', 'ilike', f'%{nome}%')])
+        if len(resultados) == 1:
+            setor_encontrado = resultados[0]
+            msg = f"Setor '{nome}' encontrado. Edite os campos abaixo."
+            css_msg = "sucesso"
+        elif len(resultados) > 1:
+            msg = f"Foram encontrados {len(resultados)} setores com esse nome. Seja mais específico."
+            css_msg = "erro"
+        else:
+            msg = f"Nenhum setor encontrado com o nome '{nome}'."
+            css_msg = "erro"
+    else:
+        msg = "Informe o nome do setor para buscar."
+        css_msg = "erro"
+
+    return render_template('adm/setor/alterar.html', msg=msg, css_msg=css_msg, setor=setor_encontrado)
 
 
-@bp_setor.route('/salva_alterar', methods=['POST'])  # /adm/setor/salva_alterar
-def salva_alterar():
+@bp_setor.route('/salvar_alterar', methods=['POST'])
+def salvar_alterar():
     dao = SetorDAO()
-    setor = dao.read_by_idt(int(request.form['idt_setor']))
+    idt = int(request.form['idt_setor'])
+    setor = dao.read_by_id(idt)
+
     setor.sgl_setor = request.form['sgl_setor']
     setor.nme_setor = request.form['nme_setor']
     setor.eml_setor = request.form['eml_setor']
     setor.sts_setor = request.form['sts_setor']
 
     if dao.update(setor):
-        msg = 'Setor alterado com sucesso!'
+        msg = "Setor alterado com sucesso!"
         css_msg = "sucesso"
     else:
-        msg = 'Falha ao tentar alterar setor!'
+        msg = "Erro ao tentar alterar setor!"
         css_msg = "erro"
 
     return render_template('adm/setor/alterar.html', msg=msg, css_msg=css_msg, setor=setor)
-
 
 # -----------------------------------------
 # 🔴 DELETE - Excluir Setor

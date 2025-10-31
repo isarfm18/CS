@@ -76,3 +76,67 @@ def roda_consultar():
         setores=setores,
         filtro_usado=filtro_usado
     )
+
+
+@bp_prestador.route('/alterar')
+def alterar():
+    return render_template('adm/prestador/alterar.html', prestador=None, msg="", css_msg="", setores=[])
+
+
+@bp_prestador.route('/buscar_para_alterar', methods=['POST'])
+def buscar_para_alterar():
+    nome = request.form.get('nme_prestador', '').strip()
+    dao = PrestadorDAO()
+    dao_setor = SetorDAO()
+
+    prestador_encontrado = None
+    setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
+
+    if nome:
+        resultados = dao.read_by_filters([('nme_prestador', 'ilike', f'%{nome}%')])
+        if len(resultados) == 1:
+            prestador_encontrado = resultados[0]
+            msg = f"Prestador '{nome}' encontrado. Edite os campos abaixo."
+            css_msg = "sucesso"
+        elif len(resultados) > 1:
+            msg = f"Foram encontrados {len(resultados)} prestadores com esse nome. Seja mais específico."
+            css_msg = "erro"
+        else:
+            msg = f"Nenhum prestador encontrado com o nome '{nome}'."
+            css_msg = "erro"
+    else:
+        msg = "Informe o nome do prestador para buscar."
+        css_msg = "erro"
+
+    return render_template('adm/prestador/alterar.html', msg=msg, css_msg=css_msg, prestador=prestador_encontrado,
+                           setores=setores)
+
+
+@bp_prestador.route('/salvar_alterar', methods=['POST'])
+def salvar_alterar():
+    dao = PrestadorDAO()
+    dao_setor = SetorDAO()
+
+    idt = int(request.form['idt_prestador'])
+    p = dao.read_by_id(idt)
+
+    p.mat_prestador = request.form.get('mat_prestador', None)
+    p.nme_prestador = request.form['nme_prestador']
+    p.eml_prestador = request.form['eml_prestador']
+    p.tel_prestador = request.form['tel_prestador']
+    p.rml_prestador = request.form['rml_prestador']
+    pwd = request.form.get('pwd_prestador', '').strip()
+    if pwd:
+        p.pwd_prestador = pwd
+    p.cod_setor = int(request.form['cod_setor'])
+    p.sts_prestador = request.form['sts_prestador']
+
+    if dao.update(p):
+        msg = "Prestador alterado com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Erro ao tentar alterar prestador!"
+        css_msg = "erro"
+
+    setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
+    return render_template('adm/prestador/alterar.html', msg=msg, css_msg=css_msg, prestador=p, setores=setores)

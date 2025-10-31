@@ -1,0 +1,88 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<main>
+    <section class="form-section">
+        <h2>Alterar Prestador</h2>
+
+        <form action="/adm/prestador/buscar_para_alterar" method="POST">
+            <div class="form-group">
+                <label for="nme_prestador">Nome do Prestador:</label>
+                <input type="text" id="nme_prestador" name="nme_prestador"
+                       placeholder="Digite o nome do prestador para buscar">
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+
+        <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+    </section>
+
+    {% if prestador %}
+    <section class="form-section">
+        <h3>Editar Dados do Prestador</h3>
+        <form action="/adm/prestador/salvar_alterar" method="POST">
+            <div class="form-group">
+                <label for="idt_prestador">ID:</label>
+                <input type="text" id="idt_prestador" name="idt_prestador" value="{{ prestador.idt_prestador }}"
+                       readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="mat_prestador">Matrícula:</label>
+                <input type="text" id="mat_prestador" name="mat_prestador" value="{{ prestador.mat_prestador }}">
+            </div>
+
+            <div class="form-group">
+                <label for="nme_prestador">Nome:</label>
+                <input type="text" id="nme_prestador" name="nme_prestador" value="{{ prestador.nme_prestador }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="eml_prestador">Email:</label>
+                <input type="email" id="eml_prestador" name="eml_prestador" value="{{ prestador.eml_prestador }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="tel_prestador">Telefone:</label>
+                <input type="text" id="tel_prestador" name="tel_prestador" value="{{ prestador.tel_prestador }}">
+            </div>
+
+            <div class="form-group">
+                <label for="rml_prestador">Ramal:</label>
+                <input type="text" id="rml_prestador" name="rml_prestador" value="{{ prestador.rml_prestador }}">
+            </div>
+
+            <div class="form-group">
+                <label for="pwd_prestador">Senha (preencha somente se quiser alterar):</label>
+                <input type="password" id="pwd_prestador" name="pwd_prestador" value="">
+            </div>
+
+            <div class="form-group">
+                <label for="cod_setor">Setor:</label>
+                <select id="cod_setor" name="cod_setor">
+                    {% for setor in setores %}
+                    <option value="{{ setor.idt_setor }}" {% if setor.idt_setor== prestador.cod_setor %}selected{% endif
+                            %}>
+                        {{ setor.sgl_setor }} - {{ setor.nme_setor }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Status:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="sts_prestador" value="A" {% if prestador.sts_prestador== 'A'
+                        %}checked{% endif %}> Ativo</label>
+                    <label><input type="radio" name="sts_prestador" value="I" {% if prestador.sts_prestador== 'I'
+                        %}checked{% endif %}> Inativo</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </form>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

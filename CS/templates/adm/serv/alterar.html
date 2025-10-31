@@ -1,82 +1,77 @@
 {% extends "adm/base_adm.html" %}
-
-
 {% block content %}
-   
-       <section class="form-section">
-           <h2>Atualizar e Gerenciar Serviços</h2>
-           <form id="atualizarForm" class="consultar-form" action="/adm/serv/roda_atualizar" method="POST">
-               <div class="form-group">
-                   <label for="nme_servico">Nome do Serviço:</label>
-                   <input type="text" id="nme_servico" name="nme_servico" placeholder="Digite o nome do serviço para filtrar">
-               </div>
-               <div class="form-group">
-                   <label for="cod_setor">Setor:</label>
-                   <select id="cod_setor" name="cod_setor">
-                       <option value="">Todos os Setores</option>
-                       {% for setor in setores %}
-                           <option value="{{ setor.idt_setor }}">{{ setor.sgl_setor }} - {{ setor.nme_setor }}</option>
-                       {% endfor %}
-                   </select>
-               </div>
-               <button type="submit" class="btn btn-primary">Buscar</button>
-           </form>
-           <div id="mensagem" class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
-       </section>
+<main>
+    <section class="form-section">
+        <h2>Alterar Serviço</h2>
 
+        <form action="/adm/serv/buscar_para_alterar" method="POST">
+            <div class="form-group">
+                <label for="nme_servico">Nome do Serviço:</label>
+                <input type="text" id="nme_servico" name="nme_servico"
+                       placeholder="Digite o nome do serviço para buscar">
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
 
-       <section class="table-section">
-           <p>Total de registros encontrados: <strong>{{ servicos | length }}</strong></p>
-           <div class="table-container">
-               <table id="servicosTable" class="data-table">
-                   <thead>
-                       <tr>
-                           <th>ID</th>
-                           <th>Serviço</th>
-                           <th>Setor</th>
-                           <th>Valor</th>
-                           <th>Dias</th>
-                           <th>Status</th>
-                           <th>Ações</th>
-                       </tr>
-                   </thead>
-                   <tbody>
-                       {% for servico in servicos %}
-                       <tr>
-                           <td>{{ servico.idt_servico }}</td>
-                           <td>{{ servico.nme_servico }}</td>
-                           <td>{{ servico.tt_setor.nme_setor }}</td>
-                           <td>R$ {{ "%.2f"|format(servico.vlr_servico) }}</td>
-                           <td>{{ servico.num_dias_servico }}</td>
-                           <td>{{ "Ativo" if servico.sts_servico == 'A' else "Inativo" }}</td>
-                           <td class="action-buttons">
-                               <button class="btn btn-edit" onclick="window.open('/adm/serv/alterar/{{ servico.idt_servico }}', '_self')">Alterar</button>
-                               <button class="btn btn-delete" onclick="confirmar({{ servico.idt_servico }}, '{{ servico.nme_servico }}')">Excluir</button>
-                           </td>
-                       </tr>
-                       {% else %}
-                       <tr>
-                           <td colspan="7">Nenhum serviço encontrado.</td>
-                       </tr>
-                       {% endfor %}
-                   </tbody>
-               </table>
-           </div>
-           {% if filtro_usado %}
-           <div class="filter-footer">
-               <p>Filtro usado: <strong>{{ filtro_usado }}</strong></p>
-           </div>
-           {% endif %}
-       </section>
+        <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+    </section>
 
-{% endblock %}
+    {% if servico %}
+    <section class="form-section">
+        <h3>Editar Dados do Serviço</h3>
+        <form action="/adm/serv/salvar_alterar" method="POST">
+            <div class="form-group">
+                <label for="idt_servico">ID:</label>
+                <input type="text" id="idt_servico" name="idt_servico" value="{{ servico.idt_servico }}" readonly>
+            </div>
 
+            <div class="form-group">
+                <label for="nme_servico">Nome:</label>
+                <input type="text" id="nme_servico" name="nme_servico" value="{{ servico.nme_servico }}" required>
+            </div>
 
-{% block script %}
-   function confirmar(idt, nme){
-       retorno = confirm('Confirma a exclusão do serviço: ' + nme + ' ?');
-       if (retorno){
-          window.open('/adm/serv/excluir/' + idt, '_self');
-       }
-   }
+            <div class="form-group">
+                <label for="num_dias_servico">Número de Dias:</label>
+                <input type="number" id="num_dias_servico" name="num_dias_servico"
+                       value="{{ servico.num_dias_servico }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="vlr_servico">Valor:</label>
+                <input type="number" step="0.01" id="vlr_servico" name="vlr_servico" value="{{ servico.vlr_servico }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="txt_modelo_servico">Texto Modelo:</label>
+                <textarea id="txt_modelo_servico" name="txt_modelo_servico" rows="4" required>{{ servico.txt_modelo_servico }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="cod_setor">Setor:</label>
+                <select id="cod_setor" name="cod_setor">
+                    {% for setor in setores %}
+                    <option value="{{ setor.idt_setor }}" {% if setor.idt_setor== servico.cod_setor %}selected{% endif
+                            %}>
+                        {{ setor.sgl_setor }} - {{ setor.nme_setor }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Status:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="sts_servico" value="A" {% if servico.sts_servico== 'A' %}checked{%
+                        endif %}> Ativo</label>
+                    <label><input type="radio" name="sts_servico" value="I" {% if servico.sts_servico== 'I' %}checked{%
+                        endif %}> Inativo</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </form>
+    </section>
+    {% endif %}
+</main>
 {% endblock %}
