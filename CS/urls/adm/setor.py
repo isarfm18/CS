@@ -95,7 +95,7 @@ def buscar_para_alterar():
 def salvar_alterar():
     dao = SetorDAO()
     idt = int(request.form['idt_setor'])
-    setor = dao.read_by_id(idt)
+    setor = dao.read_by_idt(idt)
 
     setor.sgl_setor = request.form['sgl_setor']
     setor.nme_setor = request.form['nme_setor']

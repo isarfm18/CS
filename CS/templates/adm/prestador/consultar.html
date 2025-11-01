@@ -39,7 +39,6 @@
                 <th>Telefone</th>
                 <th>Setor</th>
                 <th>Status</th>
-                <th>Ações</th>
             </tr>
             </thead>
             <tbody>
@@ -51,18 +50,10 @@
                 <td>{{ p.tel_prestador }}</td>
                 <td>{{ p.cod_setor }}</td>
                 <td>{{ "Ativo" if p.sts_prestador == "A" else "Inativo" }}</td>
-                <td class="action-buttons">
-                    <button class="btn btn-edit"
-                            onclick="window.open('/adm/prestador/alterar/{{ p.idt_prestador }}', '_self')">Alterar
-                    </button>
-                    <button class="btn btn-delete" onclick="confirmar({{ p.idt_prestador }}, '{{ p.nme_prestador }}')">
-                        Excluir
-                    </button>
-                </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="7">Nenhum prestador encontrado.</td>
+                <td colspan="6">Nenhum prestador encontrado.</td>
             </tr>
             {% endfor %}
             </tbody>
@@ -76,13 +67,4 @@
     {% endif %}
 </section>
 
-{% endblock %}
-
-{% block script %}
-function confirmar(idt, nme) {
-retorno = confirm('Confirma a exclusão do prestador: ' + nme + ' ?');
-if (retorno) {
-window.open('/adm/prestador/excluir/' + idt, '_self');
-}
-}
 {% endblock %}

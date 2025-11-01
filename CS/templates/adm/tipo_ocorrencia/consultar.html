@@ -39,7 +39,6 @@
                 <th>Tipo</th>
                 <th>Modelo</th>
                 <th>Status</th>
-                <th>Ações</th>
             </tr>
             </thead>
             <tbody>
@@ -50,15 +49,6 @@
                 <td>{{ t.tpo_tipo_ocorrencia }}</td>
                 <td>{{ t.txt_modelo_ocorrencia }}</td>
                 <td>{{ "Ativo" if t.sts_tipo_ocorrencia == "A" else "Inativo" }}</td>
-                <td class="action-buttons">
-                    <button class="btn btn-edit"
-                            onclick="window.open('/adm/tipo_ocorrencia/alterar/{{ t.idt_tipo_ocorrencia }}', '_self')">
-                        Alterar
-                    </button>
-                    <button class="btn btn-delete"
-                            onclick="confirmar({{ t.idt_tipo_ocorrencia }}, '{{ t.nme_tipo_ocorrencia }}')">Excluir
-                    </button>
-                </td>
             </tr>
             {% else %}
             <tr>

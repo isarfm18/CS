@@ -103,7 +103,7 @@ def salvar_alterar():
     dao_setor = SetorDAO()
 
     idt = int(request.form['idt_servico'])
-    serv = dao.read_by_id(idt)
+    serv = dao.read_by_idt(idt)
 
     serv.nme_servico = request.form['nme_servico']
     serv.num_dias_servico = int(request.form['num_dias_servico'])

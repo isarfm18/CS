@@ -120,7 +120,7 @@ def salvar_alterar():
     dao_setor = SetorDAO()
 
     idt_local = int(request.form['idt_local'])
-    local = dao_local.read_by_id(idt_local)
+    local = dao_local.read_by_idt(idt_local)
 
     # Atualiza com os novos dados
     local.nme_local = request.form['nme_local']

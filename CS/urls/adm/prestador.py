@@ -118,7 +118,7 @@ def salvar_alterar():
     dao_setor = SetorDAO()
 
     idt = int(request.form['idt_prestador'])
-    p = dao.read_by_id(idt)
+    p = dao.read_by_idt(idt)
 
     p.mat_prestador = request.form.get('mat_prestador', None)
     p.nme_prestador = request.form['nme_prestador']

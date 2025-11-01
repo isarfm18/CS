@@ -34,7 +34,6 @@
                 <th>Email</th>
                 <th>Telefone</th>
                 <th>Status</th>
-                <th>Ações</th>
             </tr>
             </thead>
             <tbody>
@@ -46,18 +45,10 @@
                 <td>{{ e.eml_empregado }}</td>
                 <td>{{ e.tel_empregado or '-' }}</td>
                 <td>{{ "Ativo" if e.sts_empregado == "A" else "Inativo" }}</td>
-                <td class="action-buttons">
-                    <button class="btn btn-edit"
-                            onclick="window.open('/adm/empregado/alterar/{{ e.idt_empregado }}', '_self')">Alterar
-                    </button>
-                    <button class="btn btn-delete" onclick="confirmar({{ e.idt_empregado }}, '{{ e.nme_empregado }}')">
-                        Excluir
-                    </button>
-                </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="7">Nenhum empregado encontrado.</td>
+                <td colspan="6">Nenhum empregado encontrado.</td>
             </tr>
             {% endfor %}
             </tbody>
@@ -71,13 +62,4 @@
     {% endif %}
 </section>
 
-{% endblock %}
-
-{% block script %}
-function confirmar(idt, nme) {
-retorno = confirm('Confirma a exclusão do empregado: ' + nme + ' ?');
-if (retorno) {
-window.open('/adm/empregado/excluir/' + idt, '_self');
-}
-}
 {% endblock %}

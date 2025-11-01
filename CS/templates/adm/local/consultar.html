@@ -43,7 +43,6 @@
                     <th>Longitude</th>
                     <th>Setor</th>
                     <th>Status</th>
-                    <th>Ações</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -55,18 +54,10 @@
                     <td>{{ local.lgt_local }}</td>
                     <td>{{ local.cod_setor }}</td>
                     <td>{{ "Ativo" if local.sts_local == "A" else "Inativo" }}</td>
-                    <td class="action-buttons">
-                        <a href="{{ url_for('local.alterar_local', idt=local.idt_local) }}"
-                           class="btn btn-edit">Alterar</a>
-                        <button class="btn btn-delete"
-                                onclick="confirmar({{ local.idt_local }}, '{{ local.nme_local }}')">
-                            Excluir
-                        </button>
-                    </td>
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="7">Nenhum local encontrado.</td>
+                    <td colspan="6">Nenhum local encontrado.</td>
                 </tr>
                 {% endfor %}
                 </tbody>
@@ -74,15 +65,4 @@
         </div>
     </section>
 </main>
-{% endblock %}
-
-{% block script %}
-<script>
-    function confirmar(idt, nme) {
-        const retorno = confirm('Confirma a exclusão do local: ' + nme + ' ?');
-        if (retorno) {
-            window.open('/adm/local/excluir/' + idt, '_self');
-        }
-    }
-</script>
 {% endblock %}

@@ -115,7 +115,7 @@ def salvar_alterar():
     dao_local = LocalDAO()
 
     idt = int(request.form['idt_empregado'])
-    emp = dao.read_by_id(idt)
+    emp = dao.read_by_idt(idt)
 
     emp.eml_empregado = request.form['eml_empregado']
     emp.mat_empregado = request.form['mat_empregado']
