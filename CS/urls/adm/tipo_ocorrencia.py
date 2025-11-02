@@ -108,3 +108,28 @@ def salvar_alterar():
         css_msg = "erro"
 
     return render_template('adm/tipo_ocorrencia/alterar.html', msg=msg, css_msg=css_msg, tipo=t)
+
+# -----------------------------------------
+# 🗑️ DELETE - Excluir Tipo de Ocorrência
+# -----------------------------------------
+@bp_tipo_ocorrencia.route('/excluir')
+def excluir():
+    return render_template('adm/tipo_ocorrencia/excluir.html', tipos=[], msg="", css_msg="")
+
+@bp_tipo_ocorrencia.route('/roda_excluir', methods=['POST'])
+def roda_excluir():
+    nme_tipo = request.form['nme_tipo']
+    dao = TipoOcorrenciaDAO()
+    tipos = dao.read_by_like('nme_tipo_ocorrencia', nme_tipo)
+    return render_template('adm/tipo_ocorrencia/excluir.html', tipos=tipos, msg="", css_msg="")
+
+@bp_tipo_ocorrencia.route('/confirmar_excluir/<int:idt>')
+def confirmar_excluir(idt):
+    dao = TipoOcorrenciaDAO()
+    if dao.delete(idt):
+        msg = "Tipo de ocorrência excluído com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Erro ao excluir tipo de ocorrência!"
+        css_msg = "erro"
+    return render_template('adm/tipo_ocorrencia/excluir.html', tipos=[], msg=msg, css_msg=css_msg)

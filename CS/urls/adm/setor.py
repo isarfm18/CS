@@ -112,25 +112,30 @@ def salvar_alterar():
     return render_template('adm/setor/alterar.html', msg=msg, css_msg=css_msg, setor=setor)
 
 # -----------------------------------------
-# 🔴 DELETE - Excluir Setor
+# 🗑️ DELETE - Excluir Setor
 # -----------------------------------------
-@bp_setor.route('/excluir/<int:idt>')
-def excluir(idt):
-    dao = SetorDAO()
 
+@bp_setor.route('/excluir')  # /adm/setor/excluir
+def excluir():
+    return render_template('adm/setor/excluir.html', setores=[], filtro_usado="", msg="", css_msg="")
+
+@bp_setor.route('/roda_excluir', methods=['POST'])  # /adm/setor/roda_excluir
+def roda_excluir():
+    nme_setor = request.form['nme_setor']
+    dao = SetorDAO()
+    setores = dao.read_by_like('nme_setor', nme_setor)
+    filtro_usado = f'Nome do Setor: {nme_setor}'
+    return render_template('adm/setor/excluir.html', setores=setores, filtro_usado=filtro_usado, msg="", css_msg="")
+
+@bp_setor.route('/confirmar_excluir/<int:idt>')  # /adm/setor/confirmar_excluir/1
+def confirmar_excluir(idt):
+    dao = SetorDAO()
     if dao.delete(idt):
-        msg = 'Setor excluído com sucesso!'
+        msg = "Setor excluído com sucesso!"
         css_msg = "sucesso"
     else:
-        msg = 'Falha ao tentar excluir setor! Verifique se existe alguma dependência!'
+        msg = "Falha ao tentar excluir setor! Verifique se existe alguma dependência!"
         css_msg = "erro"
 
-    setores = dao.read_all()
+    return render_template('adm/setor/excluir.html', setores=[], filtro_usado="", msg=msg, css_msg=css_msg)
 
-    return render_template(
-        'adm/setor/consultar.html',
-        msg=msg,
-        css_msg=css_msg,
-        setores=setores,
-        filtro_usado='Todos os setores cadastrados'
-    )

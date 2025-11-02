@@ -138,3 +138,40 @@ def salvar_alterar():
 
     locais = dao_local.read_by_filters([('sts_local', '=', 'A')])
     return render_template('adm/empregado/alterar.html', msg=msg, css_msg=css_msg, empregado=emp, locais=locais)
+
+# -----------------------------------------
+# 🗑️ DELETE - Excluir Empregado
+# -----------------------------------------
+@bp_empregado.route('/excluir')
+def excluir():
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/empregado/excluir.html', empregados=[], setores=setores, msg="", css_msg="")
+
+@bp_empregado.route('/roda_excluir', methods=['POST'])
+def roda_excluir():
+    nme_empregado = request.form['nme_empregado']
+    cod_setor = request.form['cod_setor']
+    filtros = []
+    if nme_empregado:
+        filtros.append(('nme_empregado', 'ilike', f'%{nme_empregado}%'))
+    if cod_setor:
+        filtros.append(('cod_setor', '=', cod_setor))
+    dao = EmpregadoDAO()
+    empregados = dao.read_by_filters(filtros)
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/empregado/excluir.html', empregados=empregados, setores=setores, msg="", css_msg="")
+
+@bp_empregado.route('/confirmar_excluir/<int:idt>')
+def confirmar_excluir(idt):
+    dao = EmpregadoDAO()
+    if dao.delete(idt):
+        msg = "Empregado excluído com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Erro ao excluir empregado!"
+        css_msg = "erro"
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/empregado/excluir.html', empregados=[], setores=setores, msg=msg, css_msg=css_msg)

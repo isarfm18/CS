@@ -138,3 +138,40 @@ def salvar_alterar():
 
     setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
     return render_template('adm/local/alterar.html', msg=msg, css_msg=css_msg, local=local, setores=setores)
+
+# -----------------------------------------
+# 🗑️ DELETE - Excluir Local
+# -----------------------------------------
+@bp_local.route('/excluir')
+def excluir():
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/local/excluir.html', locais=[], setores=setores, msg="", css_msg="", filtro_usado="")
+
+@bp_local.route('/roda_excluir', methods=['POST'])
+def roda_excluir():
+    nme_local = request.form['nme_local']
+    cod_setor = request.form['cod_setor']
+    filtros = []
+    if nme_local:
+        filtros.append(('nme_local', 'ilike', f'%{nme_local}%'))
+    if cod_setor:
+        filtros.append(('cod_setor', '=', cod_setor))
+    dao = LocalDAO()
+    locais = dao.read_by_filters(filtros)
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/local/excluir.html', locais=locais, setores=setores, msg="", css_msg="", filtro_usado=f'Filtro: {nme_local}')
+
+@bp_local.route('/confirmar_excluir/<int:idt>')
+def confirmar_excluir(idt):
+    dao = LocalDAO()
+    if dao.delete(idt):
+        msg = "Local excluído com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Erro ao excluir local. Verifique dependências."
+        css_msg = "erro"
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/local/excluir.html', locais=[], setores=setores, msg=msg, css_msg=css_msg)

@@ -1,0 +1,49 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<main>
+    <h2>Excluir Prestador</h2>
+    <form action="/adm/prest/roda_excluir" method="POST" class="consultar-form">
+        <label>Nome do Prestador:</label>
+        <input type="text" name="nme_prestador" placeholder="Digite o nome do prestador">
+        <label>Setor:</label>
+        <select name="cod_setor">
+            <option value="">Todos</option>
+            {% for s in setores %}
+            <option value="{{ s.idt_setor }}">{{ s.sgl_setor }} - {{ s.nme_setor }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+
+    <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+
+    <table class="data-table">
+        <thead>
+            <tr><th>ID</th><th>Nome</th><th>Email</th><th>Status</th><th>Setor</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+            {% for p in prestadores %}
+            <tr>
+                <td>{{ p.idt_prestador }}</td>
+                <td>{{ p.nme_prestador }}</td>
+                <td>{{ p.eml_prestador }}</td>
+                <td>{{ "Ativo" if p.sts_prestador == 'A' else "Inativo" }}</td>
+                <td>{{ p.cod_setor }}</td>
+                <td><button class="btn btn-delete" onclick="confirmar({{ p.idt_prestador }}, '{{ p.nme_prestador }}')">Excluir</button></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">Nenhum prestador encontrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+function confirmar(idt, nme){
+    if(confirm('Deseja realmente excluir o prestador: '+nme+'?')){
+        window.open('/adm/prest/confirmar_excluir/'+idt,'_self');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<main>
+    <h2>Excluir Local</h2>
+    <form action="/adm/local/roda_excluir" method="POST" class="consultar-form">
+        <label>Nome do Local:</label>
+        <input type="text" name="nme_local" placeholder="Digite o nome do local">
+        <label>Setor:</label>
+        <select name="cod_setor">
+            <option value="">Todos</option>
+            {% for s in setores %}
+            <option value="{{ s.idt_setor }}">{{ s.sgl_setor }} - {{ s.nme_setor }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+
+    <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+
+    <table class="data-table">
+        <thead>
+            <tr><th>ID</th><th>Nome</th><th>Latitude</th><th>Longitude</th><th>Status</th><th>Setor</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+            {% for local in locais %}
+            <tr>
+                <td>{{ local.idt_local }}</td>
+                <td>{{ local.nme_local }}</td>
+                <td>{{ local.lat_local }}</td>
+                <td>{{ local.lgt_local }}</td>
+                <td>{{ "Ativo" if local.sts_local == 'A' else "Inativo" }}</td>
+                <td>{{ local.cod_setor }}</td>
+                <td><button class="btn btn-delete" onclick="confirmar({{ local.idt_local }}, '{{ local.nme_local }}')">Excluir</button></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">Nenhum local encontrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+function confirmar(idt, nme){
+    if(confirm('Deseja realmente excluir o local: '+nme+'?')){
+        window.open('/adm/local/confirmar_excluir/'+idt,'_self');
+    }
+}
+</script>
+{% endblock %}

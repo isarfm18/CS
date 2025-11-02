@@ -1,0 +1,40 @@
+{% extends "adm/base_adm.html" %}
+{% block content %}
+<main>
+    <h2>Excluir Tipo de Ocorrência</h2>
+    <form action="/adm/tipo_ocorrencia/roda_excluir" method="POST" class="consultar-form">
+        <label>Nome do Tipo:</label>
+        <input type="text" name="nme_tipo" placeholder="Digite o nome do tipo de ocorrência">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+
+    <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+
+    <table class="data-table">
+        <thead>
+            <tr><th>ID</th><th>Nome</th><th>Status</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+            {% for t in tipos %}
+            <tr>
+                <td>{{ t.idt_tipo_ocorrencia }}</td>
+                <td>{{ t.nme_tipo_ocorrencia }}</td>
+                <td>{{ "Ativo" if t.sts_tipo_ocorrencia == 'A' else "Inativo" }}</td>
+                <td><button class="btn btn-delete" onclick="confirmar({{ t.idt_tipo_ocorrencia }}, '{{ t.nme_tipo_ocorrencia }}')">Excluir</button></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">Nenhum tipo de ocorrência encontrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+function confirmar(idt, nme){
+    if(confirm('Deseja realmente excluir o tipo: '+nme+'?')){
+        window.open('/adm/tipo_ocorrencia/confirmar_excluir/'+idt,'_self');
+    }
+}
+</script>
+{% endblock %}

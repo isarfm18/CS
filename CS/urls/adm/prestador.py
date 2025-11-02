@@ -140,3 +140,40 @@ def salvar_alterar():
 
     setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
     return render_template('adm/prestador/alterar.html', msg=msg, css_msg=css_msg, prestador=p, setores=setores)
+
+# -----------------------------------------
+# 🗑️ DELETE - Excluir Prestador
+# -----------------------------------------
+@bp_prestador.route('/excluir')
+def excluir():
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/prestador/excluir.html', prestadores=[], setores=setores, msg="", css_msg="")
+
+@bp_prestador.route('/roda_excluir', methods=['POST'])
+def roda_excluir():
+    nme_prestador = request.form['nme_prestador']
+    cod_setor = request.form['cod_setor']
+    filtros = []
+    if nme_prestador:
+        filtros.append(('nme_prestador', 'ilike', f'%{nme_prestador}%'))
+    if cod_setor:
+        filtros.append(('cod_setor', '=', cod_setor))
+    dao = PrestadorDAO()
+    prestadores = dao.read_by_filters(filtros)
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/prestador/excluir.html', prestadores=prestadores, setores=setores, msg="", css_msg="")
+
+@bp_prestador.route('/confirmar_excluir/<int:idt>')
+def confirmar_excluir(idt):
+    dao = PrestadorDAO()
+    if dao.delete(idt):
+        msg = "Prestador excluído com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Erro ao excluir prestador!"
+        css_msg = "erro"
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/prestador/excluir.html', prestadores=[], setores=setores, msg=msg, css_msg=css_msg)

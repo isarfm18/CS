@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request
 from database.setor_dao import SetorDAO
 from database.servico_dao import ServicoDAO
 
+
 bp_serv = Blueprint('serv', __name__, url_prefix='/adm/serv')
 
 
@@ -123,14 +124,36 @@ def salvar_alterar():
     return render_template('adm/serv/alterar.html', msg=msg, css_msg=css_msg, servico=serv, setores=setores)
 
 
-@bp_serv.route('/excluir/<int:idt>')
-def excluir(idt):
+@bp_serv.route('/excluir')
+def excluir():
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/serv/excluir.html', servicos=[], setores=setores, filtro_usado="", msg="", css_msg="")
+
+@bp_serv.route('/roda_excluir', methods=['POST'])
+def roda_excluir():
+    nme_servico = request.form['nme_servico']
+    cod_setor = request.form['cod_setor']
+    dao = ServicoDAO()
+    filtros = []
+    if nme_servico:
+        filtros.append(('nme_servico', 'ilike', f'%{nme_servico}%'))
+    if cod_setor:
+        filtros.append(('cod_setor', '=', cod_setor))
+    servicos = dao.read_by_filters(filtros)
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/serv/excluir.html', servicos=servicos, setores=setores, msg="", css_msg="", filtro_usado=f'Filtro: {nme_servico}')
+
+@bp_serv.route('/confirmar_excluir/<int:idt>')
+def confirmar_excluir(idt):
     dao = ServicoDAO()
     if dao.delete(idt):
-        msg = 'Serviço excluído com sucesso!'
+        msg = "Serviço excluído com sucesso!"
         css_msg = "sucesso"
     else:
-        msg = 'Falha ao tentar excluir serviço! Verifique se existe alguma dependência!'
+        msg = "Erro ao excluir serviço. Verifique dependências."
         css_msg = "erro"
-    setor = dao.read_by_idt(idt)
-    return render_template('adm/serv/atualizar.html', msg=msg, css_msg=css_msg, setores=[], filtro_usado='')
+    dao_setor = SetorDAO()
+    setores = dao_setor.read_all()
+    return render_template('adm/serv/excluir.html', servicos=[], setores=setores, msg=msg, css_msg=css_msg, filtro_usado="")
