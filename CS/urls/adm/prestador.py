@@ -4,10 +4,6 @@ from database.setor_dao import SetorDAO
 
 bp_prestador = Blueprint('prestador', __name__, url_prefix='/adm/prestador')
 
-
-# -----------------------------------------
-# 🟢 CREATE - Incluir Prestador
-# -----------------------------------------
 @bp_prestador.route('/incluir')
 def incluir():
     dao_setor = SetorDAO()
@@ -40,10 +36,6 @@ def salvar_incluir():
     lst_setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
     return render_template('adm/prestador/incluir.html', msg=msg, css_msg=css_msg, lst_setores=lst_setores)
 
-
-# -----------------------------------------
-# 🔍 READ - Consultar Prestador
-# -----------------------------------------
 @bp_prestador.route('/consultar')  # /adm/prestador/consultar
 def consultar():
     dao_setor = SetorDAO()
@@ -141,10 +133,6 @@ def salvar_alterar():
     setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
     return render_template('adm/prestador/alterar.html', msg=msg, css_msg=css_msg, prestador=p, setores=setores)
 
-
-# -----------------------------------------
-# 🗑️ DELETE - Excluir Prestador
-# -----------------------------------------
 @bp_prestador.route('/excluir')
 def excluir():
     return render_template('adm/prestador/excluir.html', prestadores=[], msg="", css_msg="")

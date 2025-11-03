@@ -4,9 +4,6 @@ from database.tipo_ocorrencia_dao import TipoOcorrenciaDAO
 bp_tipo_ocorrencia = Blueprint('tipo_ocorrencia', __name__, url_prefix='/adm/tipo_ocorrencia')
 
 
-# -----------------------------
-# CREATE
-# -----------------------------
 @bp_tipo_ocorrencia.route('/incluir')  # /adm/tipo_ocorrencia/incluir
 def incluir():
     return render_template('adm/tipo_ocorrencia/incluir.html', msg="", css_msg="")
@@ -31,10 +28,6 @@ def salvar_incluir():
 
     return render_template('adm/tipo_ocorrencia/incluir.html', msg=msg, css_msg=css_msg)
 
-
-# -----------------------------
-# READ
-# -----------------------------
 @bp_tipo_ocorrencia.route('/consultar')  # /adm/tipo_ocorrencia/consultar
 def consultar():
     return render_template('adm/tipo_ocorrencia/consultar.html', tipos=[], filtro_usado='')
@@ -109,10 +102,6 @@ def salvar_alterar():
 
     return render_template('adm/tipo_ocorrencia/alterar.html', msg=msg, css_msg=css_msg, tipo=t)
 
-
-# -----------------------------------------
-# 🗑️ DELETE - Excluir Tipo de Ocorrência
-# -----------------------------------------
 @bp_tipo_ocorrencia.route('/excluir')
 def excluir():
     return render_template('adm/tipo_ocorrencia/excluir.html', tipos=[], msg="", css_msg="")

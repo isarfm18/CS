@@ -4,10 +4,6 @@ from database.setor_dao import SetorDAO
 
 bp_local = Blueprint('local', __name__, url_prefix='/adm/local')
 
-
-# ====================================================
-# 🟢 CREATE (INCLUIR)
-# ====================================================
 @bp_local.route('/incluir')
 def incluir():
     dao_setor = SetorDAO()
@@ -38,10 +34,6 @@ def salvar_incluir():
 
     return render_template('adm/local/incluir.html', msg=msg, css_msg=css_msg, lst_setores=lst_setores)
 
-
-# ====================================================
-# 🔵 READ (CONSULTAR)
-# ====================================================
 @bp_local.route('/consultar')
 def consultar():
     dao_setor = SetorDAO()
@@ -71,10 +63,6 @@ def roda_consultar():
     return render_template('adm/local/consultar.html',
                            locais=locais, setores=setores, filtro_usado=filtro_usado)
 
-
-# ===========================
-# ALTERAR (Buscar + Editar)
-# ===========================
 @bp_local.route('/alterar')
 def alterar():
     """Página inicial da tela de alteração — mostra campo de busca."""
@@ -140,9 +128,6 @@ def salvar_alterar():
     return render_template('adm/local/alterar.html', msg=msg, css_msg=css_msg, local=local, setores=setores)
 
 
-# ====================================================
-#  DELETE (EXCLUIR)
-# ====================================================
 @bp_local.route('/excluir')
 def excluir():
     # Tela inicial de exclusão: só busca
@@ -181,13 +166,11 @@ def confirmar_excluir(idt):
         css_msg = "erro"
         return render_template('adm/local/excluir.html', locais=[], msg=msg, css_msg=css_msg)
 
-    # ✅ Regra de negócio: só excluir se estiver INATIVO
     if local.sts_local == "A":
         msg = f"Não é permitido excluir locais ATIVOS! Altere o status para Inativo antes de excluir."
         css_msg = "erro"
         return render_template('adm/local/excluir.html', locais=[local], msg=msg, css_msg=css_msg)
 
-    # ✅ Agora sim, pode excluir
     if dao_local.delete(idt):
         msg = f"Local '{local.nme_local}' excluído com sucesso!"
         css_msg = "sucesso"

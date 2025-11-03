@@ -36,8 +36,6 @@ def salvar_incluir():
 
     return render_template('adm/serv/incluir.html', msg=msg, css_msg=css_msg, lst_setores=lst_setores)
 
-
-# ✅ CONSULTAR
 @bp_serv.route('/consultar')
 def consultar():
     dao_setor = SetorDAO()
@@ -63,7 +61,6 @@ def roda_consultar():
     return render_template('adm/serv/consultar.html', servicos=servicos, setores=setores, filtro_usado=filtro_usado)
 
 
-# ✅ ALTERAR
 @bp_serv.route('/alterar')
 def alterar():
     return render_template('adm/serv/alterar.html', servico=None, msg="", css_msg="", setores=[])
@@ -121,7 +118,6 @@ def salvar_alterar():
     return render_template('adm/serv/alterar.html', servico=serv, setores=setores, msg=msg, css_msg=css_msg)
 
 
-# ✅ EXCLUIR
 @bp_serv.route('/excluir')
 def excluir():
     return render_template('adm/serv/excluir.html', servicos=[], msg="", css_msg="")

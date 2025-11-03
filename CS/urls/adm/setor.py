@@ -4,9 +4,6 @@ from database.setor_dao import SetorDAO
 bp_setor = Blueprint('setor', __name__, url_prefix='/adm/setor')
 
 
-# -----------------------------------------
-# 🟢 CREATE - Incluir Setor
-# -----------------------------------------
 @bp_setor.route('/incluir')  # /adm/setor/incluir
 def incluir():
     return render_template('adm/setor/incluir.html', msg="", css_msg="")
@@ -30,10 +27,6 @@ def salvar_incluir():
 
     return render_template('adm/setor/incluir.html', msg=msg, css_msg=css_msg)
 
-
-# -----------------------------------------
-# 🔍 READ - Consultar Setor
-# -----------------------------------------
 @bp_setor.route('/consultar')  # /adm/setor/consultar
 def consultar():
     return render_template('adm/setor/consultar.html', setores=[], filtro_usado='')
@@ -113,10 +106,6 @@ def salvar_alterar():
 
     return render_template('adm/setor/alterar.html', msg=msg, css_msg=css_msg, setor=setor)
 
-
-# ================================
-# 📌 EXCLUIR — tela inicial
-# ================================
 @bp_setor.route('/excluir')
 def excluir():
     return render_template('adm/setor/excluir.html', setores=[], msg="", css_msg="")

@@ -5,9 +5,6 @@ from database.local_dao import LocalDAO
 bp_empregado = Blueprint('empregado', __name__, url_prefix='/adm/empregado')
 
 
-# -----------------------------
-# CREATE
-# -----------------------------
 @bp_empregado.route('/incluir')  # /adm/empregado/incluir
 def incluir():
     dao_local = LocalDAO()
@@ -41,10 +38,6 @@ def salvar_incluir():
 
     return render_template('adm/empregado/incluir.html', msg=msg, css_msg=css_msg, lst_locais=lst_locais)
 
-
-# -----------------------------
-# READ
-# -----------------------------
 @bp_empregado.route('/consultar')  # /adm/empregado/consultar
 def consultar():
     dao_local = LocalDAO()
@@ -139,10 +132,6 @@ def salvar_alterar():
     locais = dao_local.read_by_filters([('sts_local', '=', 'A')])
     return render_template('adm/empregado/alterar.html', msg=msg, css_msg=css_msg, empregado=emp, locais=locais)
 
-
-# -----------------------------------------
-# 🗑️ DELETE - Excluir Empregado
-# -----------------------------------------
 @bp_empregado.route('/excluir')
 def excluir():
     return render_template('adm/empregado/excluir.html', empregados=[], msg="", css_msg="")
