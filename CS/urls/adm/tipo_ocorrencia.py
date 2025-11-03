@@ -109,6 +109,7 @@ def salvar_alterar():
 
     return render_template('adm/tipo_ocorrencia/alterar.html', msg=msg, css_msg=css_msg, tipo=t)
 
+
 # -----------------------------------------
 # 🗑️ DELETE - Excluir Tipo de Ocorrência
 # -----------------------------------------
@@ -116,20 +117,36 @@ def salvar_alterar():
 def excluir():
     return render_template('adm/tipo_ocorrencia/excluir.html', tipos=[], msg="", css_msg="")
 
-@bp_tipo_ocorrencia.route('/roda_excluir', methods=['POST'])
-def roda_excluir():
-    nme_tipo = request.form['nme_tipo']
+
+@bp_tipo_ocorrencia.route('/buscar_para_excluir', methods=['POST'])
+def buscar_para_excluir():
+    nome = request.form.get('dsc_tipo_ocorrencia', '').strip()
     dao = TipoOcorrenciaDAO()
-    tipos = dao.read_by_like('nme_tipo_ocorrencia', nme_tipo)
-    return render_template('adm/tipo_ocorrencia/excluir.html', tipos=tipos, msg="", css_msg="")
+    tipos = dao.read_by_filters([('dsc_tipo_ocorrencia', 'ilike', f'%{nome}%')]) if nome else []
+
+    msg = f"{len(tipos)} resultado(s) encontrado(s)." if tipos else "Nenhum tipo encontrado."
+    css_msg = "sucesso" if tipos else "erro"
+
+    return render_template('adm/tipo_ocorrencia/excluir.html', tipos=tipos, msg=msg, css_msg=css_msg)
+
 
 @bp_tipo_ocorrencia.route('/confirmar_excluir/<int:idt>')
 def confirmar_excluir(idt):
     dao = TipoOcorrenciaDAO()
+    tipo = dao.read_by_idt(idt)
+
+    if not tipo:
+        return render_template('adm/tipo_ocorrencia/excluir.html', tipos=[], msg="Não encontrado!", css_msg="erro")
+
+    if tipo.sts_tipo_ocorrencia == "A":
+        return render_template('adm/tipo_ocorrencia/excluir.html', tipos=[tipo],
+                               msg="Defina como INATIVO antes de excluir!", css_msg="erro")
+
     if dao.delete(idt):
-        msg = "Tipo de ocorrência excluído com sucesso!"
+        msg = f"'{tipo.dsc_tipo_ocorrencia}' excluído com sucesso!"
         css_msg = "sucesso"
     else:
-        msg = "Erro ao excluir tipo de ocorrência!"
+        msg = "Erro ao tentar excluir!"
         css_msg = "erro"
+
     return render_template('adm/tipo_ocorrencia/excluir.html', tipos=[], msg=msg, css_msg=css_msg)

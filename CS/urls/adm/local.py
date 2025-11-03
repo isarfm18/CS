@@ -139,39 +139,60 @@ def salvar_alterar():
     setores = dao_setor.read_by_filters([('sts_setor', '=', 'A')])
     return render_template('adm/local/alterar.html', msg=msg, css_msg=css_msg, local=local, setores=setores)
 
-# -----------------------------------------
-# 🗑️ DELETE - Excluir Local
-# -----------------------------------------
+
+# ====================================================
+#  DELETE (EXCLUIR)
+# ====================================================
 @bp_local.route('/excluir')
 def excluir():
-    dao_setor = SetorDAO()
-    setores = dao_setor.read_all()
-    return render_template('adm/local/excluir.html', locais=[], setores=setores, msg="", css_msg="", filtro_usado="")
+    # Tela inicial de exclusão: só busca
+    return render_template('adm/local/excluir.html', locais=[], msg="", css_msg="")
 
-@bp_local.route('/roda_excluir', methods=['POST'])
-def roda_excluir():
-    nme_local = request.form['nme_local']
-    cod_setor = request.form['cod_setor']
-    filtros = []
-    if nme_local:
-        filtros.append(('nme_local', 'ilike', f'%{nme_local}%'))
-    if cod_setor:
-        filtros.append(('cod_setor', '=', cod_setor))
-    dao = LocalDAO()
-    locais = dao.read_by_filters(filtros)
-    dao_setor = SetorDAO()
-    setores = dao_setor.read_all()
-    return render_template('adm/local/excluir.html', locais=locais, setores=setores, msg="", css_msg="", filtro_usado=f'Filtro: {nme_local}')
+
+@bp_local.route('/buscar_para_excluir', methods=['POST'])
+def buscar_para_excluir():
+    nome_local = request.form.get('nme_local', '').strip()
+
+    dao_local = LocalDAO()
+    locais = []
+
+    if nome_local:
+        locais = dao_local.read_by_filters([('nme_local', 'ilike', f'%{nome_local}%')])
+        if not locais:
+            msg = f"Nenhum local encontrado com nome '{nome_local}'"
+            css_msg = "erro"
+        else:
+            msg = f"{len(locais)} registro(s) encontrado(s)."
+            css_msg = "sucesso"
+    else:
+        msg = "Informe o nome para buscar."
+        css_msg = "erro"
+
+    return render_template('adm/local/excluir.html', locais=locais, msg=msg, css_msg=css_msg)
+
 
 @bp_local.route('/confirmar_excluir/<int:idt>')
 def confirmar_excluir(idt):
-    dao = LocalDAO()
-    if dao.delete(idt):
-        msg = "Local excluído com sucesso!"
+    dao_local = LocalDAO()
+    local = dao_local.read_by_idt(idt)
+
+    if not local:
+        msg = "Local não encontrado!"
+        css_msg = "erro"
+        return render_template('adm/local/excluir.html', locais=[], msg=msg, css_msg=css_msg)
+
+    # ✅ Regra de negócio: só excluir se estiver INATIVO
+    if local.sts_local == "A":
+        msg = f"Não é permitido excluir locais ATIVOS! Altere o status para Inativo antes de excluir."
+        css_msg = "erro"
+        return render_template('adm/local/excluir.html', locais=[local], msg=msg, css_msg=css_msg)
+
+    # ✅ Agora sim, pode excluir
+    if dao_local.delete(idt):
+        msg = f"Local '{local.nme_local}' excluído com sucesso!"
         css_msg = "sucesso"
     else:
-        msg = "Erro ao excluir local. Verifique dependências."
+        msg = "Erro ao tentar excluir local!"
         css_msg = "erro"
-    dao_setor = SetorDAO()
-    setores = dao_setor.read_all()
-    return render_template('adm/local/excluir.html', locais=[], setores=setores, msg=msg, css_msg=css_msg)
+
+    return render_template('adm/local/excluir.html', locais=[], msg=msg, css_msg=css_msg)

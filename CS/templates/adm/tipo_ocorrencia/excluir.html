@@ -1,40 +1,66 @@
 {% extends "adm/base_adm.html" %}
 {% block content %}
-<main>
-    <h2>Excluir Tipo de Ocorrência</h2>
-    <form action="/adm/tipo_ocorrencia/roda_excluir" method="POST" class="consultar-form">
-        <label>Nome do Tipo:</label>
-        <input type="text" name="nme_tipo" placeholder="Digite o nome do tipo de ocorrência">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-    </form>
+    <main>
 
-    <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+        <section class="form-section">
+            <h2>Excluir Tipo de Ocorrência</h2>
 
-    <table class="data-table">
-        <thead>
-            <tr><th>ID</th><th>Nome</th><th>Status</th><th>Ações</th></tr>
-        </thead>
-        <tbody>
-            {% for t in tipos %}
-            <tr>
-                <td>{{ t.idt_tipo_ocorrencia }}</td>
-                <td>{{ t.nme_tipo_ocorrencia }}</td>
-                <td>{{ "Ativo" if t.sts_tipo_ocorrencia == 'A' else "Inativo" }}</td>
-                <td><button class="btn btn-delete" onclick="confirmar({{ t.idt_tipo_ocorrencia }}, '{{ t.nme_tipo_ocorrencia }}')">Excluir</button></td>
-            </tr>
-            {% else %}
-            <tr><td colspan="4">Nenhum tipo de ocorrência encontrado.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</main>
+            <form action="/adm/tipo_ocorrencia/buscar_para_excluir" method="POST">
+                <div class="form-group">
+                    <label for="dsc_tipo_ocorrencia">Nome do Tipo:</label>
+                    <input type="text" id="dsc_tipo_ocorrencia" name="dsc_tipo_ocorrencia"
+                           placeholder="Digite para buscar">
+                </div>
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </form>
+
+            <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+        </section>
+
+
+        {% if tipos %}
+            <section class="table-section">
+                <p><strong>{{ tipos | length }}</strong> resultado(s) encontrado(s)</p>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for tipo in tipos %}
+                            <tr>
+                                <td>{{ tipo.idt_tipo_ocorrencia }}</td>
+                                <td>{{ tipo.dsc_tipo_ocorrencia }}</td>
+                                <td>{{ "Ativo" if tipo.sts_tipo_ocorrencia == "A" else "Inativo" }}</td>
+                                <td>
+                                    <button class="btn btn-delete"
+                                            onclick="confirmar({{ tipo.idt_tipo_ocorrencia }}, '{{ tipo.dsc_tipo_ocorrencia }}')">
+                                        Excluir
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endif %}
+
+    </main>
 {% endblock %}
+
 {% block script %}
-<script>
-function confirmar(idt, nme){
-    if(confirm('Deseja realmente excluir o tipo: '+nme+'?')){
-        window.open('/adm/tipo_ocorrencia/confirmar_excluir/'+idt,'_self');
-    }
-}
-</script>
+    <script>
+        function confirmar(idt, nome) {
+            if (confirm("Confirma a exclusão de " + nome + "?")) {
+                window.location.href = `/adm/tipo_ocorrencia/confirmar_excluir/${idt}`;
+            }
+        }
+    </script>
 {% endblock %}

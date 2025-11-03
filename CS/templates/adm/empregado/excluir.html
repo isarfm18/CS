@@ -1,49 +1,67 @@
 {% extends "adm/base_adm.html" %}
 {% block content %}
-<main>
-    <h2>Excluir Empregado</h2>
-    <form action="/adm/empregado/roda_excluir" method="POST" class="consultar-form">
-        <label>Nome do Empregado:</label>
-        <input type="text" name="nme_empregado" placeholder="Digite o nome do empregado">
-        <label>Setor:</label>
-        <select name="cod_setor">
-            <option value="">Todos</option>
-            {% for s in setores %}
-            <option value="{{ s.idt_setor }}">{{ s.sgl_setor }} - {{ s.nme_setor }}</option>
-            {% endfor %}
-        </select>
-        <button type="submit" class="btn btn-primary">Buscar</button>
-    </form>
+    <main>
 
-    <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+        <section class="form-section">
+            <h2>Excluir Empregado</h2>
 
-    <table class="data-table">
-        <thead>
-            <tr><th>ID</th><th>Nome</th><th>Email</th><th>Status</th><th>Setor</th><th>Ações</th></tr>
-        </thead>
-        <tbody>
-            {% for e in empregados %}
-            <tr>
-                <td>{{ e.idt_empregado }}</td>
-                <td>{{ e.nme_empregado }}</td>
-                <td>{{ e.eml_empregado }}</td>
-                <td>{{ "Ativo" if e.sts_empregado == 'A' else "Inativo" }}</td>
-                <td>{{ e.cod_setor }}</td>
-                <td><button class="btn btn-delete" onclick="confirmar({{ e.idt_empregado }}, '{{ e.nme_empregado }}')">Excluir</button></td>
-            </tr>
-            {% else %}
-            <tr><td colspan="6">Nenhum empregado encontrado.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</main>
+            <form action="/adm/empregado/buscar_para_excluir" method="POST">
+                <div class="form-group">
+                    <label for="nme_empregado">Nome do Empregado:</label>
+                    <input type="text" id="nme_empregado" name="nme_empregado" placeholder="Digite para buscar">
+                </div>
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </form>
+
+            <div class="mensagem-retorno {{ css_msg }}">{{ msg }}</div>
+        </section>
+
+
+        {% if empregados %}
+            <section class="table-section">
+                <p><strong>{{ empregados | length }}</strong> resultado(s) encontrado(s)</p>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Matrícula</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for emp in empregados %}
+                            <tr>
+                                <td>{{ emp.idt_empregado }}</td>
+                                <td>{{ emp.nme_empregado }}</td>
+                                <td>{{ emp.mat_empregado }}</td>
+                                <td>{{ "Ativo" if emp.sts_empregado == "A" else "Inativo" }}</td>
+                                <td>
+                                    <button class="btn btn-delete"
+                                            onclick="confirmar({{ emp.idt_empregado }}, '{{ emp.nme_empregado }}')">
+                                        Excluir
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endif %}
+
+    </main>
 {% endblock %}
+
 {% block script %}
-<script>
-function confirmar(idt, nme){
-    if(confirm('Deseja realmente excluir o empregado: '+nme+'?')){
-        window.open('/adm/empregado/confirmar_excluir/'+idt,'_self');
-    }
-}
-</script>
+    <script>
+        function confirmar(idt, nome) {
+            if (confirm("Confirma a exclusão de " + nome + "?")) {
+                window.location.href = `/adm/empregado/confirmar_excluir/${idt}`;
+            }
+        }
+    </script>
 {% endblock %}

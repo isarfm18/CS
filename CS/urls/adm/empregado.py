@@ -139,39 +139,45 @@ def salvar_alterar():
     locais = dao_local.read_by_filters([('sts_local', '=', 'A')])
     return render_template('adm/empregado/alterar.html', msg=msg, css_msg=css_msg, empregado=emp, locais=locais)
 
+
 # -----------------------------------------
 # 🗑️ DELETE - Excluir Empregado
 # -----------------------------------------
 @bp_empregado.route('/excluir')
 def excluir():
-    dao_setor = SetorDAO()
-    setores = dao_setor.read_all()
-    return render_template('adm/empregado/excluir.html', empregados=[], setores=setores, msg="", css_msg="")
+    return render_template('adm/empregado/excluir.html', empregados=[], msg="", css_msg="")
 
-@bp_empregado.route('/roda_excluir', methods=['POST'])
-def roda_excluir():
-    nme_empregado = request.form['nme_empregado']
-    cod_setor = request.form['cod_setor']
-    filtros = []
-    if nme_empregado:
-        filtros.append(('nme_empregado', 'ilike', f'%{nme_empregado}%'))
-    if cod_setor:
-        filtros.append(('cod_setor', '=', cod_setor))
+
+@bp_empregado.route('/buscar_para_excluir', methods=['POST'])
+def buscar_para_excluir():
+    nome = request.form.get('nme_empregado', '').strip()
     dao = EmpregadoDAO()
-    empregados = dao.read_by_filters(filtros)
-    dao_setor = SetorDAO()
-    setores = dao_setor.read_all()
-    return render_template('adm/empregado/excluir.html', empregados=empregados, setores=setores, msg="", css_msg="")
+    empregados = dao.read_by_filters([('nme_empregado', 'ilike', f'%{nome}%')]) if nome else []
+
+    msg = (f"{len(empregados)} resultado(s) encontrado(s)." if empregados else "Nenhum empregado encontrado.")
+    css_msg = "sucesso" if empregados else "erro"
+
+    return render_template('adm/empregado/excluir.html', empregados=empregados, msg=msg, css_msg=css_msg)
+
 
 @bp_empregado.route('/confirmar_excluir/<int:idt>')
 def confirmar_excluir(idt):
     dao = EmpregadoDAO()
+    emp = dao.read_by_idt(idt)
+
+    if not emp:
+        return render_template('adm/empregado/excluir.html', empregados=[], msg="Empregado não encontrado!",
+                               css_msg="erro")
+
+    if emp.sts_empregado == "A":
+        return render_template('adm/empregado/excluir.html', empregados=[emp],
+                               msg="Defina como INATIVO antes de excluir!", css_msg="erro")
+
     if dao.delete(idt):
-        msg = "Empregado excluído com sucesso!"
+        msg = f"Empregado '{emp.nme_empregado}' excluído com sucesso!"
         css_msg = "sucesso"
     else:
-        msg = "Erro ao excluir empregado!"
+        msg = "Erro ao tentar excluir!"
         css_msg = "erro"
-    dao_setor = SetorDAO()
-    setores = dao_setor.read_all()
-    return render_template('adm/empregado/excluir.html', empregados=[], setores=setores, msg=msg, css_msg=css_msg)
+
+    return render_template('adm/empregado/excluir.html', empregados=[], msg=msg, css_msg=css_msg)

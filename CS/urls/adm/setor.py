@@ -61,6 +61,8 @@ def roda_consultar():
         msg=msg,
         css_msg=css_msg
     )
+
+
 @bp_setor.route('/alterar')
 def alterar():
     return render_template('adm/setor/alterar.html', setor=None, msg="", css_msg="")
@@ -111,31 +113,49 @@ def salvar_alterar():
 
     return render_template('adm/setor/alterar.html', msg=msg, css_msg=css_msg, setor=setor)
 
-# -----------------------------------------
-# 🗑️ DELETE - Excluir Setor
-# -----------------------------------------
 
-@bp_setor.route('/excluir')  # /adm/setor/excluir
+# ================================
+# 📌 EXCLUIR — tela inicial
+# ================================
+@bp_setor.route('/excluir')
 def excluir():
-    return render_template('adm/setor/excluir.html', setores=[], filtro_usado="", msg="", css_msg="")
+    return render_template('adm/setor/excluir.html', setores=[], msg="", css_msg="")
 
-@bp_setor.route('/roda_excluir', methods=['POST'])  # /adm/setor/roda_excluir
-def roda_excluir():
-    nme_setor = request.form['nme_setor']
-    dao = SetorDAO()
-    setores = dao.read_by_like('nme_setor', nme_setor)
-    filtro_usado = f'Nome do Setor: {nme_setor}'
-    return render_template('adm/setor/excluir.html', setores=setores, filtro_usado=filtro_usado, msg="", css_msg="")
 
-@bp_setor.route('/confirmar_excluir/<int:idt>')  # /adm/setor/confirmar_excluir/1
-def confirmar_excluir(idt):
+@bp_setor.route('/buscar_para_excluir', methods=['POST'])
+def buscar_para_excluir():
+    nome = request.form.get('nme_setor', '').strip()
     dao = SetorDAO()
-    if dao.delete(idt):
-        msg = "Setor excluído com sucesso!"
-        css_msg = "sucesso"
+    setores = []
+
+    if nome:
+        setores = dao.read_by_filters([('nme_setor', 'ilike', f'%{nome}%')])
+        msg = f"{len(setores)} registro(s) encontrado(s)." if setores else f"Nenhum setor encontrado com '{nome}'."
+        css_msg = "sucesso" if setores else "erro"
     else:
-        msg = "Falha ao tentar excluir setor! Verifique se existe alguma dependência!"
+        msg = "Informe o nome para buscar."
         css_msg = "erro"
 
-    return render_template('adm/setor/excluir.html', setores=[], filtro_usado="", msg=msg, css_msg=css_msg)
+    return render_template('adm/setor/excluir.html', setores=setores, msg=msg, css_msg=css_msg)
 
+
+@bp_setor.route('/confirmar_excluir/<int:idt>')
+def confirmar_excluir(idt):
+    dao = SetorDAO()
+    setor = dao.read_by_idt(idt)
+
+    if not setor:
+        return render_template('adm/setor/excluir.html', setores=[], msg="Setor não encontrado!", css_msg="erro")
+
+    if setor.sts_setor == "A":
+        return render_template('adm/setor/excluir.html', setores=[setor],
+                               msg="Defina o setor como INATIVO antes de excluir!", css_msg="erro")
+
+    if dao.delete(idt):
+        msg = f"Setor '{setor.nme_setor}' excluído com sucesso!"
+        css_msg = "sucesso"
+    else:
+        msg = "Erro ao tentar excluir o setor!"
+        css_msg = "erro"
+
+    return render_template('adm/setor/excluir.html', setores=[], msg=msg, css_msg=css_msg)
